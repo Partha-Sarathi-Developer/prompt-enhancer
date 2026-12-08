@@ -307,7 +307,9 @@ async function callAiEnhancer(raw, options) {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error || `AI request failed: ${response.status}`);
+    const failure = new Error(errorData.error || `AI request failed: ${response.status}`);
+    failure.status = response.status;
+    throw failure;
   }
 
   const data = await response.json();
@@ -343,7 +345,10 @@ async function runEnhance() {
   } catch (error) {
     console.error(error);
     const reason = error?.message || "Unable to reach the AI service.";
-    const fallbackOutput = [
+    // 404/405: this host has no /api/enhance route (static hosting such as GitHub Pages),
+    // so show the locally built prompt without an error note.
+    const apiMissing = error?.status === 404 || error?.status === 405;
+    const fallbackOutput = apiMissing ? buildEnhancedPrompt(raw, resolveOptions()) : [
       `> API note: ${reason}`,
       "",
       buildEnhancedPrompt(raw, resolveOptions()),
