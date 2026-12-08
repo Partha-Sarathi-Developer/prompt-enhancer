@@ -9,7 +9,9 @@ const DEFAULT_OPTIONS = {
   reasoning: false,
 };
 
-const DEFAULT_ENDPOINT = "/api/enhance";
+// GitHub Pages is static and has no /api route, so that host calls the Netlify deployment instead.
+const NETLIFY_ENDPOINT = "https://parthasarathi-prompt-enhancer-app.netlify.app/api/enhance";
+const DEFAULT_ENDPOINT = window.location.hostname.endsWith(".github.io") ? NETLIFY_ENDPOINT : "/api/enhance";
 const SAVED_PROMPTS_KEY = "promptEnhancer.savedPrompts";
 const MAX_SAVED_PROMPTS = 8;
 const THEME_KEY = "promptEnhancer.theme";

@@ -132,7 +132,7 @@ Prompts longer than roughly 1,800 characters of URL are not sent as a query stri
 2. Under **Site configuration → Environment variables**, add `GROQ_API_KEY` (plus `GROQ_ENDPOINT` / `GROQ_MODEL` to override the defaults).
 3. Deploy. `netlify/functions/enhance.mjs` serves the same contract as the local Express route.
 
-By default only the deployed site's own origin and `localhost` may call the endpoint; set `ALLOWED_ORIGINS` (comma-separated) to permit others.
+By default the deployed site's own origin, `localhost` and the GitHub Pages site (`https://partha-sarathi-developer.github.io`) may call the endpoint; set `ALLOWED_ORIGINS` (comma-separated) to permit others. The GitHub Pages copy has no server of its own, so it calls the Netlify deployment's `/api/enhance` cross-origin (CORS preflight handled by the function).
 
 Never commit `.env` or expose the key to the client — both proxies exist specifically to keep it server-side.
 
