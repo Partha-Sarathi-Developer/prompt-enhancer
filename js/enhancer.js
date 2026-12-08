@@ -9,7 +9,9 @@ const DEFAULT_OPTIONS = {
   reasoning: false,
 };
 
-const DEFAULT_ENDPOINT = "/api/enhance";
+// GitHub Pages is static and has no /api route, so that host calls the Netlify deployment instead.
+const NETLIFY_ENDPOINT = "https://parthasarathi-prompt-enhancer-app.netlify.app/api/enhance";
+const DEFAULT_ENDPOINT = window.location.hostname.endsWith(".github.io") ? NETLIFY_ENDPOINT : "/api/enhance";
 const SAVED_PROMPTS_KEY = "promptEnhancer.savedPrompts";
 const MAX_SAVED_PROMPTS = 8;
 const THEME_KEY = "promptEnhancer.theme";
@@ -307,7 +309,9 @@ async function callAiEnhancer(raw, options) {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error || `AI request failed: ${response.status}`);
+    const failure = new Error(errorData.error || `AI request failed: ${response.status}`);
+    failure.status = response.status;
+    throw failure;
   }
 
   const data = await response.json();
@@ -343,7 +347,10 @@ async function runEnhance() {
   } catch (error) {
     console.error(error);
     const reason = error?.message || "Unable to reach the AI service.";
-    const fallbackOutput = [
+    // 404/405: this host has no /api/enhance route (static hosting such as GitHub Pages),
+    // so show the locally built prompt without an error note.
+    const apiMissing = error?.status === 404 || error?.status === 405;
+    const fallbackOutput = apiMissing ? buildEnhancedPrompt(raw, resolveOptions()) : [
       `> API note: ${reason}`,
       "",
       buildEnhancedPrompt(raw, resolveOptions()),
